@@ -1,14 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-const _days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-const _lessons = [
-  (1, '08:30', 'Математика', 'И. Русу', '204'),
-  (1, '10:15', 'Мобильная разработка', 'А. Попа', '312'),
-  (2, '10:15', 'Базы данных', 'М. Чобану', '215'),
-  (3, '12:00', 'Алгоритмы', 'В. Морару', '301'),
-  (4, '08:30', 'Компьютерные сети', 'И. Лунгу', '210'),
-  (5, '10:15', 'Английский язык', 'Е. Ботнарь', '105'),
-];
+import '../sample_lessons.dart';
+import 'courses_screen.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -22,9 +15,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = _lessons.where((lesson) => lesson.$1 == weekday);
+    final lessons = sampleLessons.where((lesson) => lesson.$1 == weekday);
     return Scaffold(
-      appBar: AppBar(title: const Text('EduPlan')),
+      appBar: AppBar(
+        title: const Text('EduPlan'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CoursesScreen()),
+            ),
+            child: const Text('Курсы'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -37,9 +40,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             Wrap(
               spacing: 6,
               children: [
-                for (var i = 0; i < _days.length; i++)
+                for (var i = 0; i < weekdays.length; i++)
                   ChoiceChip(
-                    label: Text(_days[i]),
+                    label: Text(weekdays[i]),
                     selected: weekday == i + 1,
                     onSelected: (_) => setState(() => weekday = i + 1),
                   ),
