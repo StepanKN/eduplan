@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
 import 'courses_screen.dart';
+import 'course_screen.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -50,11 +51,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
             const SizedBox(height: 16),
             if (lessons.isEmpty) const Text('В этот день пар нет'),
-            for (final (_, time, course, teacher, room) in lessons)
+            for (final (day, time, course, teacher, room) in lessons)
               Card(
                 child: ListTile(
                   leading: Text(time),
                   title: Text(course),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          CourseScreen((day, time, course, teacher, room)),
+                    ),
+                  ),
                   subtitle: Text('$teacher · ауд. $room'),
                 ),
               ),
