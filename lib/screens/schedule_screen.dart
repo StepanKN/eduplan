@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../sample_lessons.dart';
 import 'courses_screen.dart';
 import 'course_screen.dart';
+import 'assignments_screen.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -21,6 +22,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       appBar: AppBar(
         title: const Text('EduPlan'),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AssignmentsScreen(),
+              ),
+            ),
+            child: const Text('Задания'),
+          ),
           TextButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const CoursesScreen()),

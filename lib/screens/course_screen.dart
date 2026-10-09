@@ -1,24 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
+import '../sample_assignments.dart';
 
 class CourseScreen extends StatelessWidget {
   const CourseScreen(this.lesson, {super.key});
 
   final (int, String, String, String, String) lesson;
 
-  static const tasks = {
-    'Математика': ['Решить систему уравнений', 'Построить график функции'],
-    'Мобильная разработка': ['Собрать статический экран'],
-    'Базы данных': ['Составить схему таблиц'],
-    'Алгоритмы': ['Сравнить методы сортировки'],
-    'Компьютерные сети': ['Рассчитать адреса подсетей'],
-  };
-
   @override
   Widget build(BuildContext context) {
     final (day, time, name, teacher, room) = lesson;
-    final assignments = tasks[name] ?? const <String>[];
+    final assignments = sampleAssignments.where((task) => task.course == name);
     return Scaffold(
       appBar: AppBar(title: const Text('Карточка курса')),
       body: SafeArea(
@@ -39,7 +32,7 @@ class CourseScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             if (assignments.isEmpty) const Text('Заданий пока нет'),
-            for (final title in assignments) ListTile(title: Text(title)),
+            for (final task in assignments) ListTile(title: Text(task.title)),
           ],
         ),
       ),
