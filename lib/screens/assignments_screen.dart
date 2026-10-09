@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_assignments.dart';
+import 'assignment_form_screen.dart';
 
 enum DeadlineFilter { any, today, overdue }
 
@@ -27,7 +28,20 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
           }),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Задания')),
+      appBar: AppBar(
+        title: const Text('Задания'),
+        actions: [
+          IconButton(
+            tooltip: 'Новое задание',
+            icon: const Icon(Icons.add),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AssignmentFormScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
@@ -70,6 +84,20 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
               Card(
                 child: ListTile(
                   title: Text(task.title),
+                  trailing: const Icon(Icons.edit_outlined),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AssignmentFormScreen(
+                        title: task.title,
+                        course: task.course,
+                        deadline: DateTime(
+                          today.year,
+                          today.month,
+                          today.day + task.daysLeft,
+                        ),
+                      ),
+                    ),
+                  ),
                   subtitle: Text(
                     '${task.course} · ${task.done ? "Выполнено" : "В работе"}\nСрок: ${MaterialLocalizations.of(context).formatShortDate(DateTime(today.year, today.month, today.day + task.daysLeft))}',
                   ),
