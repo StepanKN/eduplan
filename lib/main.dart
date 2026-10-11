@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/schedule_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() => runApp(const EduPlan());
 
@@ -18,6 +18,6 @@ class EduPlan extends StatelessWidget {
         brightness: Brightness.dark,
       ),
     ),
-    home: const ScheduleScreen(),
+    home: const LoginScreen(),
   );
 }

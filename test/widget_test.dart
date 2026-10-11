@@ -4,6 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('Расписание показывает пары выбранного дня', (tester) async {
     await tester.pumpWidget(const EduPlan());
+    expect(find.text('Вход в EduPlan'), findsOneWidget);
+    await tester.tap(find.text('Создать аккаунт'));
+    await tester.pumpAndSettle();
+    expect(find.text('Имя'), findsOneWidget);
+    await tester.tap(find.text('Вернуться ко входу'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Открыть демо'));
+    await tester.pumpAndSettle();
     expect(find.text('Математика'), findsOneWidget);
     await tester.tap(find.text('Вт'));
     await tester.pumpAndSettle();
