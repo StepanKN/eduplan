@@ -20,5 +20,11 @@ void main() {
     await tester.tap(find.text('Вс'));
     await tester.pumpAndSettle();
     expect(find.text('В этот день пар нет'), findsOneWidget);
+    await tester.tap(find.byTooltip('Профиль'));
+    await tester.pumpAndSettle();
+    expect(find.text('Демонстрационный профиль'), findsOneWidget);
+    await tester.tap(find.text('Выйти из демо'));
+    await tester.pumpAndSettle();
+    expect(find.text('Вход в EduPlan'), findsOneWidget);
   });
 }

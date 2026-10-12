@@ -4,6 +4,7 @@ import '../sample_lessons.dart';
 import 'courses_screen.dart';
 import 'course_screen.dart';
 import 'assignments_screen.dart';
+import 'profile_screen.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -35,6 +36,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               MaterialPageRoute<void>(builder: (_) => const CoursesScreen()),
             ),
             child: const Text('Курсы'),
+          ),
+          IconButton(
+            tooltip: 'Профиль',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+            ),
           ),
         ],
       ),
