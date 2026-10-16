@@ -1,10 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
-import 'courses_screen.dart';
-import 'course_screen.dart';
-import 'assignments_screen.dart';
-import 'profile_screen.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -24,25 +21,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         title: const Text('EduPlan'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AssignmentsScreen(),
-              ),
-            ),
+            onPressed: () => context.push('/assignments'),
             child: const Text('Задания'),
           ),
           TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CoursesScreen()),
-            ),
+            onPressed: () => context.push('/courses'),
             child: const Text('Курсы'),
           ),
           IconButton(
             tooltip: 'Профиль',
             icon: const Icon(Icons.person_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-            ),
+            onPressed: () => context.push('/profile'),
           ),
         ],
       ),
@@ -74,11 +63,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   leading: Text(time),
                   title: Text(course),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          CourseScreen((day, time, course, teacher, room)),
-                    ),
+                  onTap: () => context.push(
+                    '/courses/${sampleLessons.indexOf((day, time, course, teacher, room)) + 1}',
                   ),
                   subtitle: Text('$teacher · ауд. $room'),
                 ),

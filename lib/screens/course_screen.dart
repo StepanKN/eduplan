@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
@@ -30,6 +31,15 @@ class CourseScreen extends StatelessWidget {
             Text(
               'Задания курса',
               style: Theme.of(context).textTheme.titleLarge,
+            ),
+            TextButton(
+              onPressed: () => context.push(
+                Uri(
+                  path: '/assignments',
+                  queryParameters: {'course': name},
+                ).toString(),
+              ),
+              child: const Text('Открыть задания курса'),
             ),
             if (assignments.isEmpty) const Text('Заданий пока нет'),
             for (final task in assignments) ListTile(title: Text(task.title)),

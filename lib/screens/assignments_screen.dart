@@ -1,12 +1,13 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_assignments.dart';
-import 'assignment_form_screen.dart';
 
 enum DeadlineFilter { any, today, overdue }
 
 class AssignmentsScreen extends StatefulWidget {
-  const AssignmentsScreen({super.key});
+  const AssignmentsScreen({super.key, this.course});
+  final String? course;
   @override
   State<AssignmentsScreen> createState() => _AssignmentsScreenState();
 }
@@ -20,6 +21,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
     final today = DateTime.now();
     final tasks = sampleAssignments.where(
       (task) =>
+          (widget.course == null || task.course == widget.course) &&
           (done == null || task.done == done) &&
           (switch (deadline) {
             DeadlineFilter.any => true,
@@ -34,11 +36,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
           IconButton(
             tooltip: 'Новое задание',
             icon: const Icon(Icons.add),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AssignmentFormScreen(),
-              ),
-            ),
+            onPressed: () => context.push('/assignments/new'),
           ),
         ],
       ),
@@ -85,18 +83,8 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                 child: ListTile(
                   title: Text(task.title),
                   trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AssignmentFormScreen(
-                        title: task.title,
-                        course: task.course,
-                        deadline: DateTime(
-                          today.year,
-                          today.month,
-                          today.day + task.daysLeft,
-                        ),
-                      ),
-                    ),
+                  onTap: () => context.push(
+                    '/assignments/${sampleAssignments.indexOf(task) + 1}/edit',
                   ),
                   subtitle: Text(
                     '${task.course} · ${task.done ? "Выполнено" : "В работе"}\nСрок: ${MaterialLocalizations.of(context).formatShortDate(DateTime(today.year, today.month, today.day + task.daysLeft))}',

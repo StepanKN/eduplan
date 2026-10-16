@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/login_screen.dart';
+import 'router.dart';
 
 void main() => runApp(const EduPlan());
 
@@ -8,7 +8,7 @@ class EduPlan extends StatelessWidget {
   const EduPlan({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => MaterialApp.router(
     title: 'EduPlan',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
@@ -18,6 +18,6 @@ class EduPlan extends StatelessWidget {
         brightness: Brightness.dark,
       ),
     ),
-    home: const LoginScreen(),
+    routerConfig: router,
   );
 }

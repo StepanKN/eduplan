@@ -1,7 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
-import 'course_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
@@ -54,11 +54,8 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 child: ListTile(
                   title: Text(name),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          CourseScreen((weekday, time, name, teacher, room)),
-                    ),
+                  onTap: () => context.push(
+                    '/courses/${sampleLessons.indexOf((weekday, time, name, teacher, room)) + 1}',
                   ),
                   subtitle: Text(
                     '${weekdays[weekday - 1]} · $time\n$teacher · ауд. $room',

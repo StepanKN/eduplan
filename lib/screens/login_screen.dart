@@ -1,6 +1,5 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'schedule_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -65,9 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Text(registering ? 'Вернуться ко входу' : 'Создать аккаунт'),
           ),
           OutlinedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ScheduleScreen()),
-            ),
+            onPressed: () => context.go('/schedule'),
             child: const Text('Открыть демо'),
           ),
         ],

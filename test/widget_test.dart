@@ -13,6 +13,17 @@ void main() {
     await tester.tap(find.text('Открыть демо'));
     await tester.pumpAndSettle();
     expect(find.text('Математика'), findsOneWidget);
+    await tester.tap(find.text('Математика'));
+    await tester.pumpAndSettle();
+    expect(find.text('Карточка курса'), findsOneWidget);
+    await tester.tap(find.text('Открыть задания курса'));
+    await tester.pumpAndSettle();
+    expect(find.text('Решить систему уравнений'), findsOneWidget);
+    expect(find.text('Составить схему таблиц'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Вт'));
     await tester.pumpAndSettle();
     expect(find.text('Базы данных'), findsOneWidget);

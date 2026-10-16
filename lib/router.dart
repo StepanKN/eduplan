@@ -1,0 +1,70 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'sample_assignments.dart';
+import 'sample_lessons.dart';
+import 'screens/login_screen.dart';
+import 'screens/schedule_screen.dart';
+import 'screens/courses_screen.dart';
+import 'screens/course_screen.dart';
+import 'screens/assignments_screen.dart';
+import 'screens/assignment_form_screen.dart';
+import 'screens/profile_screen.dart';
+
+T? byId<T>(List<T> items, String? raw) {
+  final id = int.tryParse(raw ?? '');
+  return id != null && id >= 1 && id <= items.length ? items[id - 1] : null;
+}
+
+Widget missing(BuildContext context) => Scaffold(
+  body: Center(
+    child: TextButton(
+      onPressed: () => context.go('/schedule'),
+      child: const Text('Страница не найдена · К расписанию'),
+    ),
+  ),
+);
+
+final router = GoRouter(
+  initialLocation: '/login',
+  errorBuilder: (context, _) => missing(context),
+  routes: [
+    GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+    GoRoute(path: '/schedule', builder: (_, _) => const ScheduleScreen()),
+    GoRoute(path: '/courses', builder: (_, _) => const CoursesScreen()),
+    GoRoute(
+      path: '/courses/:id',
+      builder: (context, state) {
+        final lesson = byId(sampleLessons, state.pathParameters['id']);
+        return lesson == null ? missing(context) : CourseScreen(lesson);
+      },
+    ),
+    GoRoute(
+      path: '/assignments',
+      builder: (_, state) =>
+          AssignmentsScreen(course: state.uri.queryParameters['course']),
+    ),
+    GoRoute(
+      path: '/assignments/new',
+      builder: (_, _) => const AssignmentFormScreen(),
+    ),
+    GoRoute(
+      path: '/assignments/:id/edit',
+      builder: (context, state) {
+        final task = byId(sampleAssignments, state.pathParameters['id']);
+        if (task == null) return missing(context);
+        final today = DateTime.now();
+        return AssignmentFormScreen(
+          title: task.title,
+          course: task.course,
+          deadline: DateTime(
+            today.year,
+            today.month,
+            today.day + task.daysLeft,
+          ),
+        );
+      },
+    ),
+    GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+  ],
+);
