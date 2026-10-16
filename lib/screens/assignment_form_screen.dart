@@ -19,6 +19,7 @@ class AssignmentFormScreen extends StatefulWidget {
 }
 
 class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
+  final form = GlobalKey<FormState>();
   late DateTime deadline =
       widget.deadline ?? DateTime.now().add(const Duration(days: 1));
 
@@ -30,51 +31,93 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
       ),
     ),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextFormField(
-            initialValue: widget.title,
-            decoration: const InputDecoration(labelText: 'Название'),
-          ),
-          DropdownButtonFormField<String>(
-            decoration: const InputDecoration(labelText: 'Курс'),
-            initialValue: widget.course,
-            items: [
-              for (final lesson in sampleLessons)
-                DropdownMenuItem(value: lesson.$3, child: Text(lesson.$3)),
-            ],
-            onChanged: (_) {},
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Дедлайн'),
-            subtitle: Text(
-              MaterialLocalizations.of(context).formatShortDate(deadline),
+      child: Form(
+        key: form,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            TextFormField(
+              initialValue: widget.title,
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? 'Введите название' : null,
+              decoration: const InputDecoration(labelText: 'Название'),
             ),
-            trailing: const Icon(Icons.calendar_today),
-            onTap: () async {
-              final chosen = await showDatePicker(
-                context: context,
-                initialDate: deadline,
-                firstDate: DateTime(2000),
-                lastDate: DateTime(2100),
-              );
-              if (mounted && chosen != null) setState(() => deadline = chosen);
-            },
-          ),
-          DropdownButtonFormField<String>(
-            decoration: const InputDecoration(labelText: 'Приоритет'),
-            initialValue: 'Средний',
-            items: [
-              for (final label in ['Низкий', 'Средний', 'Высокий'])
-                DropdownMenuItem(value: label, child: Text(label)),
-            ],
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 20),
-          const FilledButton(onPressed: null, child: Text('Сохранить')),
-        ],
+            DropdownButtonFormField<String>(
+              decoration: const InputDecoration(labelText: 'Курс'),
+              initialValue: widget.course,
+              validator: (value) => value == null ? 'Выберите курс' : null,
+              items: [
+                for (final lesson in sampleLessons)
+                  DropdownMenuItem(value: lesson.$3, child: Text(lesson.$3)),
+              ],
+              onChanged: (_) {},
+            ),
+            FormField<DateTime>(
+              initialValue: deadline,
+              validator: (value) =>
+                  value != null &&
+                      DateUtils.dateOnly(value)
+                          .isAfter(DateUtils.dateOnly(DateTime.now()))
+                  ? null
+                  : 'Выберите дату позже сегодняшней',
+              builder: (field) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Дедлайн'),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      MaterialLocalizations.of(context)
+                          .formatShortDate(deadline),
+                    ),
+                    if (field.errorText case final error?)
+                      Text(
+                        error,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                  ],
+                ),
+                trailing: const Icon(Icons.calendar_today),
+                onTap: () async {
+                  final chosen = await showDatePicker(
+                    context: context,
+                    initialDate: deadline,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (mounted && chosen != null) {
+                    field.didChange(chosen);
+                    setState(() => deadline = chosen);
+                  }
+                },
+              ),
+            ),
+            DropdownButtonFormField<String>(
+              decoration: const InputDecoration(labelText: 'Приоритет'),
+              initialValue: 'Средний',
+              items: [
+                for (final label in ['Низкий', 'Средний', 'Высокий'])
+                  DropdownMenuItem(value: label, child: Text(label)),
+              ],
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () {
+                if (form.currentState!.validate()) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Данные задания прошли проверку'),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Проверить'),
+            ),
+          ],
+        ),
       ),
     ),
   );
