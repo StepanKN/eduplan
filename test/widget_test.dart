@@ -41,6 +41,13 @@ void main() {
     expect(find.text('Демонстрационный профиль'), findsOneWidget);
     await tester.tap(find.text('Выйти из демо'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
+    expect(find.text('Демонстрационный профиль'), findsOneWidget);
+    await tester.tap(find.text('Выйти из демо'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выйти'));
+    await tester.pumpAndSettle();
     expect(find.text('Вход в EduPlan'), findsOneWidget);
   });
 }

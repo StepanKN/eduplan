@@ -4,6 +4,26 @@ import 'package:material_ui/material_ui.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  Future<void> _confirmExit(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Выйти из деморежима?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Выйти'),
+          ),
+        ],
+      ),
+    );
+    if (context.mounted && confirmed == true) context.go('/login');
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Профиль')),
@@ -21,7 +41,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           OutlinedButton(
-            onPressed: () => context.go('/login'),
+            onPressed: () => _confirmExit(context),
             child: const Text('Выйти из демо'),
           ),
         ],
