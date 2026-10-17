@@ -35,7 +35,7 @@ class CourseScreen extends StatelessWidget {
             TextButton(
               onPressed: () => context.push(
                 Uri(
-                  path: '/assignments',
+                  path: '/course-assignments',
                   queryParameters: {'course': name},
                 ).toString(),
               ),

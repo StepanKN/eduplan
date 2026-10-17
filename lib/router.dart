@@ -30,8 +30,58 @@ final router = GoRouter(
   errorBuilder: (context, _) => missing(context),
   routes: [
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-    GoRoute(path: '/schedule', builder: (_, _) => const ScheduleScreen()),
-    GoRoute(path: '/courses', builder: (_, _) => const CoursesScreen()),
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => Scaffold(
+        body: shell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (index) => shell.goBranch(index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.calendar_today),
+              label: 'Расписание',
+            ),
+            NavigationDestination(icon: Icon(Icons.menu_book), label: 'Курсы'),
+            NavigationDestination(
+              icon: Icon(Icons.assignment),
+              label: 'Задания',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              label: 'Профиль',
+            ),
+          ],
+        ),
+      ),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/schedule',
+              builder: (_, _) => const ScheduleScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/courses', builder: (_, _) => const CoursesScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/assignments',
+              builder: (_, _) => const AssignmentsScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+          ],
+        ),
+      ],
+    ),
     GoRoute(
       path: '/courses/:id',
       builder: (context, state) {
@@ -40,7 +90,7 @@ final router = GoRouter(
       },
     ),
     GoRoute(
-      path: '/assignments',
+      path: '/course-assignments',
       builder: (_, state) =>
           AssignmentsScreen(course: state.uri.queryParameters['course']),
     ),
@@ -65,6 +115,5 @@ final router = GoRouter(
         );
       },
     ),
-    GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
   ],
 );

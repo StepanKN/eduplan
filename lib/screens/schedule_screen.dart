@@ -17,24 +17,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Widget build(BuildContext context) {
     final lessons = sampleLessons.where((lesson) => lesson.$1 == weekday);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('EduPlan'),
-        actions: [
-          TextButton(
-            onPressed: () => context.push('/assignments'),
-            child: const Text('Задания'),
-          ),
-          TextButton(
-            onPressed: () => context.push('/courses'),
-            child: const Text('Курсы'),
-          ),
-          IconButton(
-            tooltip: 'Профиль',
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.push('/profile'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('EduPlan')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
