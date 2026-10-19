@@ -19,21 +19,32 @@ class AssignmentsScreen extends StatefulWidget {
 class _AssignmentsScreenState extends State<AssignmentsScreen> {
   bool? done;
   DeadlineFilter deadline = DeadlineFilter.any;
+  bool earliestFirst = true;
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AssignmentState>();
     final today = DateTime.now();
-    final tasks = sampleAssignments.where(
-      (task) =>
-          (widget.course == null || task.course == widget.course) &&
-          (done == null || state.isDone(task) == done) &&
-          (switch (deadline) {
-            DeadlineFilter.any => true,
-            DeadlineFilter.today => task.daysLeft == 0,
-            DeadlineFilter.overdue => task.daysLeft < 0 && !state.isDone(task),
-          }),
-    );
+    final tasks =
+        sampleAssignments
+            .where(
+              (task) =>
+                  (widget.course == null || task.course == widget.course) &&
+                  (done == null || state.isDone(task) == done) &&
+                  (switch (deadline) {
+                    DeadlineFilter.any => true,
+                    DeadlineFilter.today => task.daysLeft == 0,
+                    DeadlineFilter.overdue =>
+                      task.daysLeft < 0 && !state.isDone(task),
+                  }),
+            )
+            .toList()
+          ..sort((a, b) {
+            final order = earliestFirst
+                ? a.daysLeft.compareTo(b.daysLeft)
+                : b.daysLeft.compareTo(a.daysLeft);
+            return order == 0 ? a.title.compareTo(b.title) : order;
+          });
     return Scaffold(
       appBar: AppBar(
         title: const Text('Задания'),
@@ -49,6 +60,20 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: Icon(
+                  earliestFirst ? Icons.arrow_upward : Icons.arrow_downward,
+                ),
+                label: Text(
+                  earliestFirst
+                      ? 'Сначала ранние сроки'
+                      : 'Сначала поздние сроки',
+                ),
+                onPressed: () => setState(() => earliestFirst = !earliestFirst),
+              ),
+            ),
             const Text('Статус'),
             Wrap(
               spacing: 6,
