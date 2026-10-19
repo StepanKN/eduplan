@@ -1,3 +1,7 @@
+import 'package:provider/provider.dart';
+
+import '../assignment_state.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,15 +22,16 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<AssignmentState>();
     final today = DateTime.now();
     final tasks = sampleAssignments.where(
       (task) =>
           (widget.course == null || task.course == widget.course) &&
-          (done == null || task.done == done) &&
+          (done == null || state.isDone(task) == done) &&
           (switch (deadline) {
             DeadlineFilter.any => true,
             DeadlineFilter.today => task.daysLeft == 0,
-            DeadlineFilter.overdue => task.daysLeft < 0 && !task.done,
+            DeadlineFilter.overdue => task.daysLeft < 0 && !state.isDone(task),
           }),
     );
     return Scaffold(
@@ -82,12 +87,17 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
               Card(
                 child: ListTile(
                   title: Text(task.title),
+                  leading: Checkbox(
+                    value: state.isDone(task),
+                    semanticLabel: task.title,
+                    onChanged: (_) => state.toggle(task),
+                  ),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () => context.push(
                     '/assignments/${sampleAssignments.indexOf(task) + 1}/edit',
                   ),
                   subtitle: Text(
-                    '${task.course} · ${task.done ? "Выполнено" : "В работе"}\nСрок: ${MaterialLocalizations.of(context).formatShortDate(DateTime(today.year, today.month, today.day + task.daysLeft))}',
+                    '${task.course} · ${state.isDone(task) ? "Выполнено" : "В работе"}\nСрок: ${MaterialLocalizations.of(context).formatShortDate(DateTime(today.year, today.month, today.day + task.daysLeft))}',
                   ),
                 ),
               ),
