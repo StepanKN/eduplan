@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'sample_assignments.dart';
+import 'package:provider/provider.dart';
+
+import 'assignment_state.dart';
 import 'sample_lessons.dart';
 import 'screens/login_screen.dart';
 import 'screens/schedule_screen.dart';
@@ -101,7 +103,10 @@ final router = GoRouter(
     GoRoute(
       path: '/assignments/:id/edit',
       builder: (context, state) {
-        final task = byId(sampleAssignments, state.pathParameters['id']);
+        final task = byId(
+          context.read<AssignmentState>().assignments,
+          state.pathParameters['id'],
+        );
         if (task == null) return missing(context);
         final today = DateTime.now();
         return AssignmentFormScreen(

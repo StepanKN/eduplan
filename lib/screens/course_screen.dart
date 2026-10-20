@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
-import '../sample_assignments.dart';
 
 class CourseScreen extends StatelessWidget {
   const CourseScreen(this.lesson, {super.key});
@@ -17,7 +16,7 @@ class CourseScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AssignmentState>();
     final (day, time, name, teacher, room) = lesson;
-    final assignments = sampleAssignments.where((task) => task.course == name);
+    final assignments = state.assignments.where((task) => task.course == name);
     return Scaffold(
       appBar: AppBar(title: const Text('Карточка курса')),
       body: SafeArea(
@@ -50,7 +49,7 @@ class CourseScreen extends StatelessWidget {
             for (final task in assignments)
               CheckboxListTile(
                 title: Text(task.title),
-                value: state.isDone(task),
+                value: task.done,
                 onChanged: (_) => state.toggle(task),
               ),
           ],

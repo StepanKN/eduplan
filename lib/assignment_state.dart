@@ -1,16 +1,16 @@
 import 'package:flutter/foundation.dart';
 
-import 'sample_assignments.dart';
-
-typedef Assignment = ({String course, String title, int daysLeft, bool done});
+import 'data/assignment_repository.dart';
 
 class AssignmentState extends ChangeNotifier {
-  final _done = {for (final task in sampleAssignments) task: task.done};
-
-  bool isDone(Assignment task) => _done[task]!;
+  AssignmentState(this.repository);
+  final AssignmentRepository repository;
+  List<Assignment> get assignments => repository.assignments;
 
   void toggle(Assignment task) {
-    _done[task] = !isDone(task);
+    final index = assignments.indexOf(task);
+    if (index < 0) return;
+    repository.setDone(index, !task.done);
     notifyListeners();
   }
 }

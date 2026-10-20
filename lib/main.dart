@@ -1,3 +1,5 @@
+import 'data/assignment_repository.dart';
+
 import 'package:provider/provider.dart';
 
 import 'assignment_state.dart';
@@ -13,7 +15,7 @@ class EduPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (_) => AssignmentState(),
+    create: (_) => AssignmentState(MockAssignmentRepository()),
     child: MaterialApp.router(
       title: 'EduPlan',
       debugShowCheckedModeBanner: false,
