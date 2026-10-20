@@ -7,6 +7,11 @@ class AssignmentState extends ChangeNotifier {
   final AssignmentRepository repository;
   List<Assignment> get assignments => repository.assignments;
 
+  void save(Assignment task) {
+    repository.save(task);
+    notifyListeners();
+  }
+
   void toggle(Assignment task) {
     final index = assignments.indexOf(task);
     if (index < 0) return;

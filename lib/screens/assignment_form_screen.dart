@@ -1,33 +1,34 @@
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+
+import '../assignment_state.dart';
+import '../data/assignment_repository.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../sample_lessons.dart';
 
 class AssignmentFormScreen extends StatefulWidget {
-  const AssignmentFormScreen({
-    super.key,
-    this.title,
-    this.course,
-    this.deadline,
-  });
-
-  final String? title;
-  final String? course;
-  final DateTime? deadline;
+  const AssignmentFormScreen({super.key, this.task});
+  final Assignment? task;
 
   @override
   State<AssignmentFormScreen> createState() => _AssignmentFormScreenState();
 }
 
 class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
+  late String title;
+  late String course;
+  late String priority;
   final form = GlobalKey<FormState>();
   late DateTime deadline =
-      widget.deadline ?? DateTime.now().add(const Duration(days: 1));
+      widget.task?.deadline ?? DateTime.now().add(const Duration(days: 1));
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(
-        widget.title == null ? 'Новое задание' : 'Редактирование задания',
+        widget.task?.title == null ? 'Новое задание' : 'Редактирование задания',
       ),
     ),
     body: SafeArea(
@@ -37,14 +38,16 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             TextFormField(
-              initialValue: widget.title,
+              initialValue: widget.task?.title,
+              onSaved: (value) => title = value!.trim(),
               validator: (value) =>
                   (value ?? '').trim().isEmpty ? 'Введите название' : null,
               decoration: const InputDecoration(labelText: 'Название'),
             ),
             DropdownButtonFormField<String>(
               decoration: const InputDecoration(labelText: 'Курс'),
-              initialValue: widget.course,
+              initialValue: widget.task?.course,
+              onSaved: (value) => course = value!,
               validator: (value) => value == null ? 'Выберите курс' : null,
               items: [
                 for (final lesson in sampleLessons)
@@ -96,7 +99,8 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
             ),
             DropdownButtonFormField<String>(
               decoration: const InputDecoration(labelText: 'Приоритет'),
-              initialValue: 'Средний',
+              initialValue: widget.task?.priority ?? 'Средний',
+              onSaved: (value) => priority = value!,
               items: [
                 for (final label in ['Низкий', 'Средний', 'Высокий'])
                   DropdownMenuItem(value: label, child: Text(label)),
@@ -107,14 +111,24 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
             FilledButton(
               onPressed: () {
                 if (form.currentState!.validate()) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Данные задания прошли проверку'),
-                    ),
-                  );
+                  form.currentState!.save();
+                  final state = context.read<AssignmentState>();
+                  state.save((
+                    id: widget.task?.id ?? state.assignments.length + 1,
+                    title: title,
+                    course: course,
+                    priority: priority,
+                    deadline: DateUtils.dateOnly(deadline),
+                    done: widget.task?.done ?? false,
+                  ));
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/assignments');
+                  }
                 }
               },
-              child: const Text('Проверить'),
+              child: const Text('Сохранить'),
             ),
           ],
         ),

@@ -22,7 +22,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AssignmentState>();
-    final today = DateTime.now();
+    final today = DateUtils.dateOnly(DateTime.now());
     final tasks =
         state.assignments
             .where(
@@ -31,15 +31,19 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   (done == null || task.done == done) &&
                   (switch (deadline) {
                     DeadlineFilter.any => true,
-                    DeadlineFilter.today => task.daysLeft == 0,
-                    DeadlineFilter.overdue => task.daysLeft < 0 && !task.done,
+                    DeadlineFilter.today => DateUtils.isSameDay(
+                      task.deadline,
+                      today,
+                    ),
+                    DeadlineFilter.overdue =>
+                      task.deadline.isBefore(today) && !task.done,
                   }),
             )
             .toList()
           ..sort((a, b) {
             final order = earliestFirst
-                ? a.daysLeft.compareTo(b.daysLeft)
-                : b.daysLeft.compareTo(a.daysLeft);
+                ? a.deadline.compareTo(b.deadline)
+                : b.deadline.compareTo(a.deadline);
             return order == 0 ? a.title.compareTo(b.title) : order;
           });
     return Scaffold(
@@ -115,11 +119,9 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                     onChanged: (_) => state.toggle(task),
                   ),
                   trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => context.push(
-                    '/assignments/${state.assignments.indexOf(task) + 1}/edit',
-                  ),
+                  onTap: () => context.push('/assignments/${task.id}/edit'),
                   subtitle: Text(
-                    '${task.course} · ${task.done ? "Выполнено" : "В работе"}\nСрок: ${MaterialLocalizations.of(context).formatShortDate(DateTime(today.year, today.month, today.day + task.daysLeft))}',
+                    '${task.course} · ${task.done ? "Выполнено" : "В работе"}\nСрок: ${MaterialLocalizations.of(context).formatShortDate(task.deadline)}',
                   ),
                 ),
               ),

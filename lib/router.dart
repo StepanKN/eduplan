@@ -108,16 +108,7 @@ final router = GoRouter(
           state.pathParameters['id'],
         );
         if (task == null) return missing(context);
-        final today = DateTime.now();
-        return AssignmentFormScreen(
-          title: task.title,
-          course: task.course,
-          deadline: DateTime(
-            today.year,
-            today.month,
-            today.day + task.daysLeft,
-          ),
-        );
+        return AssignmentFormScreen(task: task);
       },
     ),
   ],
