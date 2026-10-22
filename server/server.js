@@ -7,6 +7,7 @@ import express from 'express';
 
 import { login, me, register, requireAuth } from './src/auth.js';
 import { registerCourseRoutes } from './src/courses.js';
+import { registerAssignmentRoutes } from './src/assignments.js';
 import { initDb } from './src/db.js';
 import { apiError, json, notFound, validationError } from './src/errors.js';
 import { downloadFile, initFileStorage, uploadFile } from './src/files.js';
@@ -62,6 +63,7 @@ app.post('/auth/register', register);
 app.post('/auth/login', login);
 app.get('/me', requireAuth, me);
 registerCourseRoutes(app);
+registerAssignmentRoutes(app);
 // Notes: the example entity. Register your own routes the same way.
 app.get('/notes', requireAuth, listNotes);
 app.post('/notes', requireAuth, createNote);

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { requireAuth } from './auth.js';
 import { db } from './db.js';
-import { json, notFound, stringField, validationError } from './errors.js';
+import { apiError, json, notFound, stringField, validationError } from './errors.js';
 
 const columns = 'id, name, teacher, room, weekday, startTime';
 
@@ -56,6 +56,10 @@ export function registerCourseRoutes(app) {
   });
 
   app.delete('/courses/:id', requireAuth, (req, res) => {
+    if (db.prepare('SELECT 1 FROM assignments WHERE user_id = ? AND courseId = ?')
+      .get(req.userId, req.params.id)) {
+      return apiError(res, 409, 'CONFLICT', 'Course has assignments');
+    }
     const result = db.prepare('DELETE FROM courses WHERE user_id = ? AND id = ?')
       .run(req.userId, req.params.id);
     return result.changes ? res.status(204).end() : notFound(res);

@@ -32,6 +32,16 @@ export function initDb(path) {
       startTime TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS assignments (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users (id),
+      courseId TEXT NOT NULL REFERENCES courses (id),
+      title TEXT NOT NULL,
+      deadline TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('todo', 'done')),
+      priority TEXT NOT NULL CHECK (priority IN ('low', 'normal', 'high'))
+    );
+
     CREATE TABLE IF NOT EXISTS notes (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id    INTEGER NOT NULL REFERENCES users (id),
