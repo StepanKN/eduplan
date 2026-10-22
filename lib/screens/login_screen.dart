@@ -1,5 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../auth_session.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -12,6 +15,32 @@ class _LoginScreenState extends State<LoginScreen> {
   final form = GlobalKey<FormState>();
   bool registering = false;
   bool hidePassword = true;
+  bool submitting = false;
+  String? error;
+  late String email;
+  late String password;
+  String? name;
+
+  Future<void> submit() async {
+    final fields = form.currentState!;
+    if (!fields.validate()) return;
+    fields.save();
+    setState(() {
+      submitting = true;
+      error = null;
+    });
+    final message = await context.read<AuthSession>().signIn(
+      email: email,
+      password: password,
+      name: registering ? name : null,
+    );
+    if (!mounted) return;
+    setState(() {
+      submitting = false;
+      error = message;
+    });
+    if (message == null) context.go('/schedule');
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -29,12 +58,14 @@ class _LoginScreenState extends State<LoginScreen> {
             if (registering)
               TextFormField(
                 key: const ValueKey('name'),
+                onSaved: (value) => name = value?.trim(),
                 decoration: const InputDecoration(labelText: 'Имя'),
                 validator: (value) =>
                     (value ?? '').trim().isEmpty ? 'Введите имя' : null,
               ),
             TextFormField(
               key: const ValueKey('email'),
+              onSaved: (value) => email = value!.trim(),
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(labelText: 'Электронная почта'),
               validator: (value) =>
@@ -45,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             TextFormField(
               key: const ValueKey('password'),
+              onSaved: (value) => password = value!,
               obscureText: hidePassword,
               autocorrect: false,
               enableSuggestions: false,
@@ -66,23 +98,30 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             const SizedBox(height: 20),
+            if (submitting) const LinearProgressIndicator(),
+            if (error case final message?)
+              Text(
+                message,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             FilledButton(
-              onPressed: () {
-                if (form.currentState!.validate()) context.go('/schedule');
-              },
+              onPressed: submitting ? null : submit,
               child: Text(registering ? 'Зарегистрироваться' : 'Войти'),
             ),
             TextButton(
-              onPressed: () => setState(() {
-                registering = !registering;
-                hidePassword = true;
-              }),
+              onPressed: submitting
+                  ? null
+                  : () => setState(() {
+                      registering = !registering;
+                      hidePassword = true;
+                      error = null;
+                    }),
               child: Text(
                 registering ? 'Вернуться ко входу' : 'Создать аккаунт',
               ),
             ),
             OutlinedButton(
-              onPressed: () => context.go('/schedule'),
+              onPressed: submitting ? null : () => context.go('/schedule'),
               child: const Text('Открыть демо'),
             ),
           ],

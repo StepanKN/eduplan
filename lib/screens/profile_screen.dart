@@ -1,5 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../auth_session.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -21,7 +24,10 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
     );
-    if (context.mounted && confirmed == true) context.go('/login');
+    if (context.mounted && confirmed == true) {
+      context.read<AuthSession>().token = null;
+      context.go('/login');
+    }
   }
 
   @override
