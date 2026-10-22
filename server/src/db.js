@@ -22,6 +22,16 @@ export function initDb(path) {
       created_at    TEXT    NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS courses (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users (id),
+      name TEXT NOT NULL,
+      teacher TEXT NOT NULL,
+      room TEXT NOT NULL,
+      weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
+      startTime TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS notes (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id    INTEGER NOT NULL REFERENCES users (id),
