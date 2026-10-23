@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'assignment_state.dart';
-import 'sample_lessons.dart';
+
 import 'screens/login_screen.dart';
 import 'screens/schedule_screen.dart';
 import 'screens/courses_screen.dart';
@@ -87,7 +87,10 @@ final router = GoRouter(
     GoRoute(
       path: '/courses/:id',
       builder: (context, state) {
-        final lesson = byId(sampleLessons, state.pathParameters['id']);
+        final lesson = byId(
+          context.read<AssignmentState>().lessons,
+          state.pathParameters['id'],
+        );
         return lesson == null ? missing(context) : CourseScreen(lesson);
       },
     ),

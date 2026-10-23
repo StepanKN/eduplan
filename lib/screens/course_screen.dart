@@ -23,6 +23,7 @@ class CourseScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (state.error case final error?) Text(error),
             Text(name, style: Theme.of(context).textTheme.headlineMedium),
             Text('${weekdays[day - 1]} · $time'),
             const SizedBox(height: 16),
@@ -50,7 +51,7 @@ class CourseScreen extends StatelessWidget {
               CheckboxListTile(
                 title: Text(task.title),
                 value: task.done,
-                onChanged: (_) => state.toggle(task),
+                onChanged: state.busy ? null : (_) => state.toggle(task),
               ),
           ],
         ),

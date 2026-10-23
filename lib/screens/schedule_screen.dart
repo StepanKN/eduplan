@@ -1,3 +1,7 @@
+import 'package:provider/provider.dart';
+
+import '../assignment_state.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +19,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lessons = sampleLessons.where((lesson) => lesson.$1 == weekday);
+    final lessons = context.watch<AssignmentState>().lessons.where(
+      (lesson) => lesson.$1 == weekday,
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('EduPlan')),
       body: SafeArea(
@@ -47,7 +53,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   title: Text(course),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(
-                    '/courses/${sampleLessons.indexOf((day, time, course, teacher, room)) + 1}',
+                    '/courses/${context.read<AssignmentState>().lessons.indexOf((day, time, course, teacher, room)) + 1}',
                   ),
                   subtitle: Text('$teacher · ауд. $room'),
                 ),

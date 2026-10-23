@@ -1,5 +1,9 @@
 import 'data/assignment_repository.dart';
 
+import 'package:http/http.dart' as http;
+
+import 'data/http_repository.dart';
+
 import 'package:provider/provider.dart';
 
 import 'assignment_state.dart';
@@ -18,8 +22,18 @@ class EduPlan extends StatelessWidget {
   Widget build(BuildContext context) => MultiProvider(
     providers: [
       Provider(create: (_) => AuthSession()),
+      Provider(
+        create: (_) => http.Client(),
+        dispose: (_, client) => client.close(),
+      ),
       ChangeNotifierProvider(
-        create: (_) => AssignmentState(MockAssignmentRepository()),
+        create: (context) => AssignmentState(
+          MockAssignmentRepository(),
+          HttpRepository(
+            context.read<AuthSession>(),
+            context.read<http.Client>(),
+          ),
+        ),
       ),
     ],
     child: MaterialApp.router(

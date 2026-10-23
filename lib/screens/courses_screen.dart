@@ -1,3 +1,7 @@
+import 'package:provider/provider.dart';
+
+import '../assignment_state.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +20,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final results = sampleLessons.where(
+    final results = context.watch<AssignmentState>().lessons.where(
       (course) =>
           (day == 0 || course.$1 == day) &&
           course.$3.toLowerCase().contains(query),
@@ -55,7 +59,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   title: Text(name),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(
-                    '/courses/${sampleLessons.indexOf((weekday, time, name, teacher, room)) + 1}',
+                    '/courses/${context.read<AssignmentState>().lessons.indexOf((weekday, time, name, teacher, room)) + 1}',
                   ),
                   subtitle: Text(
                     '${weekdays[weekday - 1]} · $time\n$teacher · ауд. $room',

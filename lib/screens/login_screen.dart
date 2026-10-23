@@ -1,3 +1,6 @@
+import '../assignment_state.dart';
+import '../data/http_repository.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -29,11 +32,21 @@ class _LoginScreenState extends State<LoginScreen> {
       submitting = true;
       error = null;
     });
-    final message = await context.read<AuthSession>().signIn(
+    final session = context.read<AuthSession>();
+    final state = context.read<AssignmentState>();
+    var message = await session.signIn(
       email: email,
       password: password,
       name: registering ? name : null,
     );
+    if (message == null) {
+      try {
+        await state.connect();
+      } on ApiException catch (failure) {
+        session.token = null;
+        message = failure.message;
+      }
+    }
     if (!mounted) return;
     setState(() {
       submitting = false;

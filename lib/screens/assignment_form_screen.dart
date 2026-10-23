@@ -6,8 +6,6 @@ import '../data/assignment_repository.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../sample_lessons.dart';
-
 class AssignmentFormScreen extends StatefulWidget {
   const AssignmentFormScreen({super.key, this.task});
   final Assignment? task;
@@ -50,7 +48,7 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
               onSaved: (value) => course = value!,
               validator: (value) => value == null ? 'Выберите курс' : null,
               items: [
-                for (final lesson in sampleLessons)
+                for (final lesson in context.watch<AssignmentState>().lessons)
                   DropdownMenuItem(value: lesson.$3, child: Text(lesson.$3)),
               ],
               onChanged: (_) {},
@@ -109,11 +107,11 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
             ),
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: () {
+              onPressed: () async {
                 if (form.currentState!.validate()) {
                   form.currentState!.save();
                   final state = context.read<AssignmentState>();
-                  state.save((
+                  final saved = await state.save((
                     id: widget.task?.id ?? state.assignments.length + 1,
                     title: title,
                     course: course,
@@ -121,6 +119,17 @@ class _AssignmentFormScreenState extends State<AssignmentFormScreen> {
                     deadline: DateUtils.dateOnly(deadline),
                     done: widget.task?.done ?? false,
                   ));
+                  if (!context.mounted) return;
+                  if (!saved) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          state.error ?? "Дождитесь завершения запроса",
+                        ),
+                      ),
+                    );
+                    return;
+                  }
                   if (context.canPop()) {
                     context.pop();
                   } else {

@@ -61,6 +61,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (state.error case final error?) Text(error),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -79,6 +80,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
             Wrap(
               spacing: 6,
               children: [
+                if (state.error case final error?) Text(error),
                 for (final (value, label) in const [
                   (null, 'Все'),
                   (false, 'В работе'),
@@ -95,6 +97,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
             Wrap(
               spacing: 6,
               children: [
+                if (state.error case final error?) Text(error),
                 for (final (value, label) in const [
                   (DeadlineFilter.any, 'Любой'),
                   (DeadlineFilter.today, 'Сегодня'),
@@ -116,7 +119,7 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
                   leading: Checkbox(
                     value: task.done,
                     semanticLabel: task.title,
-                    onChanged: (_) => state.toggle(task),
+                    onChanged: state.busy ? null : (_) => state.toggle(task),
                   ),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () => context.push('/assignments/${task.id}/edit'),
