@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import 'data/assignment_repository.dart';
 import 'data/http_repository.dart';
+import 'data/schedule_cache.dart';
 import 'sample_lessons.dart';
 
 class AssignmentState extends ChangeNotifier {
   AssignmentState(this.repository, this.http, {required this.onUnauthorized});
   final AssignmentRepository repository;
   final HttpRepository http;
+  final scheduleCache = ScheduleCache();
   final VoidCallback onUnauthorized;
   List<Course>? _courses;
   final _remote = <RemoteAssignment>[];
@@ -47,16 +49,25 @@ class AssignmentState extends ChangeNotifier {
       if (failure.statusCode == 401 &&
           token != null &&
           http.session.token == token) {
-        _expireSession();
+        await _expireSession();
       }
       rethrow;
     }
   }
 
-  void _expireSession() {
+  Future<void> _expireSession() async {
     http.session.token = null;
+    await clearSavedSchedule();
     disconnect();
     onUnauthorized();
+  }
+
+  Future<void> clearSavedSchedule() async {
+    try {
+      await scheduleCache.clear();
+    } on Exception {
+      error = 'Не удалось удалить сохранённое расписание';
+    }
   }
 
   String _courseLabel(Course course) =>
@@ -109,6 +120,11 @@ class AssignmentState extends ChangeNotifier {
       ..clear()
       ..addAll(tasks);
     error = null;
+    try {
+      await scheduleCache.save(lessons);
+    } on Exception {
+      error = 'Не удалось сохранить расписание для офлайн-просмотра';
+    }
     notifyListeners();
   }
 
@@ -180,7 +196,7 @@ class AssignmentState extends ChangeNotifier {
     } on ApiException catch (failure) {
       if (token != null && http.session.token == token) {
         if (failure.statusCode == 401) {
-          _expireSession();
+          await _expireSession();
         } else {
           error = failure.message;
         }

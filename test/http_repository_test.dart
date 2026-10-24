@@ -5,8 +5,10 @@ import 'package:eduplan/data/http_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   test('401 clears the active session and server data', () async {
     final session = AuthSession()..token = 'test-token';
     final client = MockClient((request) async {

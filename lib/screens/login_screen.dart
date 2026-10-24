@@ -21,12 +21,34 @@ class _LoginScreenState extends State<LoginScreen> {
   bool registering = false;
   bool hidePassword = true;
   bool submitting = false;
+  bool openingSchedule = false;
   late String? error = widget.sessionExpired
       ? 'Сессия истекла. Войдите снова.'
       : null;
   late String email;
   late String password;
   String? name;
+
+  Future<void> openSavedSchedule() async {
+    setState(() => openingSchedule = true);
+    try {
+      final lessons = await context
+          .read<AssignmentState>()
+          .scheduleCache
+          .load();
+      if (!mounted) return;
+      if (lessons != null) {
+        context.push('/offline-schedule', extra: lessons);
+      } else {
+        setState(() => error = 'Сохранённого расписания пока нет');
+      }
+    } on Exception {
+      if (mounted)
+        setState(() => error = 'Не удалось прочитать сохранённое расписание');
+    } finally {
+      if (mounted) setState(() => openingSchedule = false);
+    }
+  }
 
   Future<void> submit() async {
     final fields = form.currentState!;
@@ -140,6 +162,12 @@ class _LoginScreenState extends State<LoginScreen> {
             OutlinedButton(
               onPressed: submitting ? null : () => context.go('/schedule'),
               child: const Text('Открыть демо'),
+            ),
+            TextButton(
+              onPressed: submitting || openingSchedule
+                  ? null
+                  : openSavedSchedule,
+              child: const Text('Открыть расписание офлайн'),
             ),
           ],
         ),

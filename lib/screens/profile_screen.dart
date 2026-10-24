@@ -27,8 +27,14 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
     if (context.mounted && confirmed == true) {
-      context.read<AuthSession>().token = null;
-      context.read<AssignmentState>().disconnect();
+      final session = context.read<AuthSession>();
+      final state = context.read<AssignmentState>();
+      if (session.token != null) {
+        session.token = null;
+        await state.clearSavedSchedule();
+      }
+      if (!context.mounted) return;
+      state.disconnect();
       context.go('/login');
     }
   }

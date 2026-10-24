@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'assignment_state.dart';
+import 'data/schedule_cache.dart';
 
 import 'screens/login_screen.dart';
 import 'screens/schedule_screen.dart';
@@ -36,6 +37,15 @@ final router = GoRouter(
       builder: (_, state) => LoginScreen(
         sessionExpired: state.uri.queryParameters['expired'] == '1',
       ),
+    ),
+    GoRoute(
+      path: '/offline-schedule',
+      builder: (context, state) {
+        final lessons = state.extra;
+        return lessons is List<ScheduleLesson>
+            ? ScheduleScreen(savedLessons: lessons)
+            : missing(context);
+      },
     ),
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => Scaffold(
