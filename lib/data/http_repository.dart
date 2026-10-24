@@ -38,6 +38,30 @@ class HttpRepository {
 
   Future<List<Course>> courses() => _list('/courses', _course);
 
+  Future<({List<Course> items, int total})> searchCourses({
+    required String query,
+    required int weekday,
+    required int page,
+    required int limit,
+  }) => _send(
+    'GET',
+    Uri(
+      path: '/courses',
+      queryParameters: {
+        'search': query,
+        if (weekday != 0) 'weekday': '$weekday',
+        'page': '$page',
+        'limit': '$limit',
+      },
+    ).toString(),
+    (body) => (
+      items: (body['items'] as List)
+          .map((item) => _course(item as Map<String, dynamic>))
+          .toList(),
+      total: body['total'] as int,
+    ),
+  );
+
   Future<List<RemoteAssignment>> assignments() =>
       _list('/assignments', _assignment);
 

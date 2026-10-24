@@ -25,9 +25,19 @@ export function findCourse(userId, id) {
 
 export function registerCourseRoutes(app) {
   app.get('/courses', requireAuth, (req, res) => {
-    const items = db.prepare(`SELECT ${columns} FROM courses WHERE user_id = ?
+    const rows = db.prepare(`SELECT ${columns} FROM courses WHERE user_id = ?
       ORDER BY weekday, startTime, name, id`).all(req.userId);
-    json(res, { items, page: 1, limit: items.length, total: items.length });
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
+    const weekday = Number(req.query.weekday);
+    const matches = rows.filter(course =>
+      (!weekday || course.weekday === weekday) && course.name.toLowerCase().includes(search));
+    const paginated = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = paginated
+      ? Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20))
+      : matches.length;
+    const items = matches.slice((page - 1) * limit, page * limit);
+    json(res, { items, page, limit, total: matches.length });
   });
 
   app.post('/courses', requireAuth, (req, res) => {

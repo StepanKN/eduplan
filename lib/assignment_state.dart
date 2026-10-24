@@ -15,6 +15,50 @@ class AssignmentState extends ChangeNotifier {
   String? error;
   bool get online => _courses != null;
 
+  Future<({List<int> indexes, int total})> searchCourses({
+    required String query,
+    required int weekday,
+    required int page,
+    required int limit,
+  }) async {
+    final courses = _courses!;
+    final token = http.session.token;
+    try {
+      final result = await http.searchCourses(
+        query: query,
+        weekday: weekday,
+        page: page,
+        limit: limit,
+      );
+      if (!identical(_courses, courses)) return (indexes: <int>[], total: 0);
+      final indexes = <int>[];
+      for (final course in result.items) {
+        final index = courses.indexWhere((item) => item.id == course.id);
+        if (index < 0) {
+          indexes.add(courses.length);
+          courses.add(course);
+        } else {
+          indexes.add(index);
+          courses[index] = course;
+        }
+      }
+      return (indexes: indexes, total: result.total);
+    } on ApiException catch (failure) {
+      if (failure.statusCode == 401 &&
+          token != null &&
+          http.session.token == token) {
+        _expireSession();
+      }
+      rethrow;
+    }
+  }
+
+  void _expireSession() {
+    http.session.token = null;
+    disconnect();
+    onUnauthorized();
+  }
+
   String _courseLabel(Course course) =>
       _courses!.where((item) => item.name == course.name).length > 1
       ? '${course.name} · ${course.id}'
@@ -136,9 +180,7 @@ class AssignmentState extends ChangeNotifier {
     } on ApiException catch (failure) {
       if (token != null && http.session.token == token) {
         if (failure.statusCode == 401) {
-          http.session.token = null;
-          disconnect();
-          onUnauthorized();
+          _expireSession();
         } else {
           error = failure.message;
         }
