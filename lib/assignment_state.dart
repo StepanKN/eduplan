@@ -5,9 +5,10 @@ import 'data/http_repository.dart';
 import 'sample_lessons.dart';
 
 class AssignmentState extends ChangeNotifier {
-  AssignmentState(this.repository, this.http);
+  AssignmentState(this.repository, this.http, {required this.onUnauthorized});
   final AssignmentRepository repository;
   final HttpRepository http;
+  final VoidCallback onUnauthorized;
   List<Course>? _courses;
   final _remote = <RemoteAssignment>[];
   bool busy = false;
@@ -125,6 +126,7 @@ class AssignmentState extends ChangeNotifier {
 
   Future<bool> _mutate(Future<void> Function() action) async {
     if (busy) return false;
+    final token = http.session.token;
     busy = true;
     error = null;
     notifyListeners();
@@ -132,7 +134,15 @@ class AssignmentState extends ChangeNotifier {
       await action();
       return true;
     } on ApiException catch (failure) {
-      error = failure.message;
+      if (token != null && http.session.token == token) {
+        if (failure.statusCode == 401) {
+          http.session.token = null;
+          disconnect();
+          onUnauthorized();
+        } else {
+          error = failure.message;
+        }
+      }
       return false;
     } finally {
       busy = false;

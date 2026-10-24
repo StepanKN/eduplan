@@ -31,7 +31,12 @@ final router = GoRouter(
   initialLocation: '/login',
   errorBuilder: (context, _) => missing(context),
   routes: [
-    GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+    GoRoute(
+      path: '/login',
+      builder: (_, state) => LoginScreen(
+        sessionExpired: state.uri.queryParameters['expired'] == '1',
+      ),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => Scaffold(
         body: shell,

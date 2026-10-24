@@ -8,7 +8,9 @@ import 'package:provider/provider.dart';
 import '../auth_session.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.sessionExpired = false});
+
+  final bool sessionExpired;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -19,7 +21,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool registering = false;
   bool hidePassword = true;
   bool submitting = false;
-  String? error;
+  late String? error = widget.sessionExpired
+      ? 'Сессия истекла. Войдите снова.'
+      : null;
   late String email;
   late String password;
   String? name;

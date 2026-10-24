@@ -33,6 +33,7 @@ class EduPlan extends StatelessWidget {
             context.read<AuthSession>(),
             context.read<http.Client>(),
           ),
+          onUnauthorized: () => router.go('/login?expired=1'),
         ),
       ),
     ],
